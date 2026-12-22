@@ -360,6 +360,13 @@ html, body {
   50% { opacity: 0.12; }
 }
 
+/* Keep title and figures on one row, whatever width the web font gives */
+@media (min-width: 560px) {
+  #embed-title { padding: 10px 18px; gap: 8px 12px; }
+  .title-text { flex: 1 1 0; min-width: 0; }
+  .title-stats { gap: 8px; }
+}
+
 /* ===== Responsive for narrow embeds ===== */
 @media (max-width: 559px) {
   #embed-title { padding: 10px 14px; gap: 8px 16px; }
