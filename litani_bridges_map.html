@@ -6,6 +6,7 @@
 <title>جسور نهر الليطاني المستهدفة | وكالة الأناضول</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="aa-basemap.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800;900&display=swap');
 :root{--aa-red:#ED1C24;--aa-dark:#1a1a1a;--aa-darker:#111;--aa-white:#fff;--destroyed:#ff1744;--partial:#ff9800;--safe:#4caf50}
@@ -260,7 +261,7 @@ var blueLine = [
 
 var map = L.map('map',{center:[33.34,35.38],zoom:11,zoomControl:false,attributionControl:false});
 L.control.zoom({position:'topright'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
+aaBasemap(map, 'dark', 'ar');
 
 /* Blue Line */
 L.polyline(blueLine,{color:'#2196f3',weight:1.5,opacity:0.2,dashArray:'10,6'}).addTo(map);

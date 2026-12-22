@@ -6,6 +6,7 @@
 <title>حصيلة الهجمات الإيرانية على الدول العربية</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="aa-basemap.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap');
 
@@ -104,10 +105,7 @@ html, body {
 
 /* ===== Filter Panel ===== */
 #filter-panel {
-  position: fixed;
-  top: 80px;
-  right: 16px;
-  z-index: 900;
+  flex: 1 0 100%;
   display: flex;
   gap: 6px;
 }
@@ -211,6 +209,8 @@ html, body {
   border-radius: 4px;
   direction: rtl;
 }
+
+.leaflet-bottom.leaflet-left { bottom: 28px; left: 6px; }
 
 /* ===== Popup Styling ===== */
 .leaflet-popup-content-wrapper {
@@ -339,6 +339,15 @@ html, body {
   white-space: nowrap;
 }
 
+.country-name {
+  background: none !important;
+  border: none !important;
+  color: #fff;
+  font: 600 12px/16px 'Noto Kufi Arabic', sans-serif;
+  text-align: center;
+  text-shadow: 0 0 4px #000, 0 0 4px #000;
+}
+
 /* Animated dashed lines */
 @keyframes dashFlow {
   to { stroke-dashoffset: -20; }
@@ -352,13 +361,14 @@ html, body {
 }
 
 /* ===== Responsive for narrow embeds ===== */
-@media (max-width: 768px) {
-  #embed-title { padding: 10px 14px; flex-direction: column; align-items: flex-start; }
+@media (max-width: 559px) {
+  #embed-title { padding: 10px 14px; gap: 8px 16px; }
   .title-text h1 { font-size: 14px; }
   .title-stats { gap: 8px; }
   .stat-number { font-size: 16px; }
-  #filter-panel { top: 100px; }
-  #legend { bottom: 24px; max-width: 170px; }
+  #legend { bottom: 48px; max-width: 170px; }
+  #source-bar { right: 16px; }
+  .leaflet-bottom.leaflet-left { bottom: 42px; }
   .filter-btn { font-size: 11px; padding: 4px 10px; }
 }
 </style>
@@ -388,14 +398,14 @@ html, body {
         <div class="stat-label">يوماً</div>
       </div>
     </div>
+    <!-- Filters -->
+    <div id="filter-panel">
+      <button class="filter-btn active" data-filter="all">الكل</button>
+      <button class="filter-btn" data-filter="missiles">صواريخ</button>
+      <button class="filter-btn" data-filter="drones">مسيّرات</button>
+    </div>
   </div>
 
-  <!-- Filters -->
-  <div id="filter-panel">
-    <button class="filter-btn active" data-filter="all">الكل</button>
-    <button class="filter-btn" data-filter="missiles">صواريخ</button>
-    <button class="filter-btn" data-filter="drones">مسيّرات</button>
-  </div>
 
   <!-- Legend -->
   <div id="legend">
@@ -478,19 +488,15 @@ const countries = [
 
 // Initialize map - fills the entire iframe
 const map = L.map('map', {
-  center: [18, 37],
-  zoom: 5,
+  center: window.innerWidth < 560 ? [30, 48] : [28.5, 49.5],
+  zoom: window.innerWidth < 560 ? 4 : 5,
   zoomControl: false,
   attributionControl: false
 });
 
-L.control.zoom({ position: 'topleft' }).addTo(map);
+L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO',
-  maxZoom: 18,
-  subdomains: 'abcd'
-}).addTo(map);
+aaBasemap(map, 'dark', 'ar', ['إيران', 'الإمارات', 'الكويت', 'السعودية', 'البحرين', 'قطر', 'الأردن', 'سلطنة عمان']);
 
 // Invalidate size after load to fix tile rendering
 setTimeout(() => { map.invalidateSize(); }, 200);
@@ -543,6 +549,15 @@ countries.forEach(c => {
     weight: 2.5, opacity: 0.9, fillOpacity: 0.35
   }).addTo(map);
 
+  // Country name beside its circle (the legend covers this on phones)
+  if (window.innerWidth >= 560) {
+    const up = c.name === 'البحرين' || c.name === 'الكويت';
+    L.marker([c.lat, c.lng], { interactive: false, keyboard: false, icon: L.divIcon({
+      className: 'country-name', iconSize: [90, 16],
+      iconAnchor: [45, up ? radius + 26 : -radius - 10], html: c.name
+    }) }).addTo(map);
+  }
+
   // Popup
   let breakdownHTML = '';
   if (c.combined) {
@@ -570,6 +585,9 @@ countries.forEach(c => {
 
   allMarkers.push({ marker, country: c, total, missiles: c.missiles, drones: c.drones, combined: c.combined });
 });
+
+// On phones the legend starts closed so it doesn't cover the map
+if (window.innerWidth < 560) document.querySelector('#legend h3').click();
 
 // Filter logic
 document.querySelectorAll('.filter-btn').forEach(btn => {

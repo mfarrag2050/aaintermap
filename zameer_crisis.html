@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;700;900&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="aa-basemap.js"></script>
 <style>
 :root {
   --navy: #0d1b2a;
@@ -644,9 +645,7 @@ function initMap() {
     zoomControl: true,
     attributionControl: false
   });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 18
-  }).addTo(map);
+  aaBasemap(map, 'dark', 'ar');
 
   var fronts = [
     { name: 'إيران', lat: 32.5, lng: 53, color: '#ED1C24', type: 'عمليات جوية — سلاح الجو', detail: 'يستخدم الجيش الإسرائيلي سلاح الجو في عدوانه على إيران ضمن ما أطلقت عليه تل أبيب اسم "زئير الأسد"', r: 22 },
